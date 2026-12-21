@@ -1,0 +1,31 @@
+name: RoyalChess
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-project:
+    name: Check RoyalChess project
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check project files
+        shell: bash
+        run: |
+          echo "♟️ RoyalChess repository checked out."
+          if [ -f package.json ]; then
+            echo "Web project detected."
+            npm ci
+            npm run build --if-present
+          elif [ -f index.html ]; then
+            echo "Static web project detected."
+          else
+            echo "Project source is not added yet. Workflow is ready."
+          fi
