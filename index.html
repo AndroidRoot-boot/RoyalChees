@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090909">
+<meta name="description" content="RoyalChess — шахматы в королевском чёрно-золотом стиле.">
+<link rel="manifest" href="manifest.json">
+<title>RoyalChess</title>
+<style>
+:root{color-scheme:dark;--bg:#090909;--panel:#151515;--gold:#d8ad4c;--gold2:#f4d889;--muted:#a9a08c;--light:#e8dfc9;--dark:#68563a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#29200e 0,#090909 52%);color:#f7f0df;font-family:system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+button{font:inherit;cursor:pointer;min-height:46px;border:1px solid #9c7935;border-radius:12px;background:linear-gradient(180deg,#302510,#17130b);color:var(--gold2);padding:11px 16px;font-weight:650}
+button:active{transform:scale(.98)}button.secondary{background:#171717;border-color:#51452d;color:#eee2c4}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px max(16px,calc((100vw - 760px)/2));border-bottom:1px solid #4b3b1e}
+.brand{font-size:23px;font-weight:900;letter-spacing:2px;color:var(--gold2)}.crown{color:var(--gold);font-size:23px}
+main{width:min(100% - 28px,620px);margin:26px auto 50px}
+.screen{display:none}.screen.active{display:block}
+.hero{text-align:center;padding:35px 8px 26px}.hero .emblem{font-size:56px;color:var(--gold);text-shadow:0 0 30px #a77a27}.hero h1{font-size:clamp(34px,9vw,54px);margin:8px 0;color:var(--gold2);letter-spacing:3px}.hero p{color:var(--muted);margin:0}
+.menu{display:grid;gap:12px;max-width:390px;margin:20px auto}.menu button{width:100%;font-size:16px;min-height:56px}
+.section-title{color:var(--gold2);font-size:24px;margin:8px 0 6px}.sub{color:var(--muted);font-size:14px}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}
+.gamebar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 0;color:var(--gold2);font-size:14px}
+.board{width:min(100%,560px);aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);border:3px solid var(--gold);border-radius:8px;overflow:hidden;margin:auto;box-shadow:0 12px 40px #000b}
+.square{border:0;border-radius:0;padding:0;min-height:0;display:grid;place-items:center;position:relative;font-size:clamp(26px,8vw,48px);line-height:1;touch-action:manipulation}
+.square.light{background:#e8d9b8;color:#16120b}.square.dark{background:#79613a;color:#fff4d6}.square.selected{box-shadow:inset 0 0 0 4px #f4c84e}.square.target:after{content:"";position:absolute;width:24%;height:24%;border-radius:50%;background:#d6ad4caa}
+.square .coord{position:absolute;font-size:9px;opacity:.65;bottom:2px;left:3px}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.controls button{flex:1}
+.card{background:#141414dd;border:1px solid #59451f;border-radius:16px;padding:18px;margin:14px 0}
+.promotion{display:flex;gap:8px;flex-wrap:wrap}.promotion button{flex:1;font-size:25px}
+.note{color:#c6b995;font-size:13px;line-height:1.5}.hidden{display:none!important}
+footer{text-align:center;color:#766b54;font-size:12px;padding:18px}
+@media(min-width:560px){main{margin-top:36px}.hero{padding-top:55px}}
+</style>
+</head>
+<body>
+<header><div class="brand">ROYAL<span style="color:#fff">CHESS</span></div><div class="crown">♛</div></header>
+<main>
+<section id="home" class="screen active">
+ <div class="hero"><div class="emblem">♔</div><h1>ROYALCHESS</h1><p>Твоя королевская шахматная дуэль</p></div>
+ <div class="menu">
+  <button data-screen="game">♟ Начать дуэль</button>
+  <button data-screen="create">＋ Создать дуэль</button>
+  <button data-screen="friends">♙ Друзья</button>
+  <button data-screen="online">⌕ Поиск игроков по сети</button>
+ </div>
+ <p class="note" style="text-align:center">Версия 0.1 · Локальная демо-игра</p>
+</section>
+<section id="game" class="screen">
+ <div class="topline"><button class="secondary" data-screen="home">← Меню</button><div class="section-title">Шахматная доска</div></div>
+ <div class="gamebar"><span id="turn">Ход белых</span><span id="status">Выбери фигуру</span></div>
+ <div id="board" class="board" aria-label="Шахматная доска"></div>
+ <div class="controls"><button id="restart">↻ Новая партия</button><button id="flip" class="secondary">⇅ Перевернуть</button></div>
+ <div class="card hidden" id="promotion"><b>Превращение пешки</b><div class="promotion" id="promotionChoices"></div></div>
+ <p class="note">Нажми на свою фигуру, затем на клетку для хода. Сейчас доступна локальная партия на одном устройстве; сетевые дуэли появятся позже.</p>
+</section>
+<section id="create" class="screen">
+ <button class="secondary" data-screen="home">← Меню</button><h2 class="section-title">Создать дуэль</h2>
+ <div class="card"><p>Создай локальную партию на одном устройстве.</p><button data-screen="game">Начать дуэль</button></div>
+ <p class="note">Создание приглашений и онлайн-комнаты пока не подключено.</p>
+</section>
+<section id="friends" class="screen">
+ <button class="secondary" data-screen="home">← Меню</button><h2 class="section-title">Друзья</h2>
+ <div class="card"><p>Список друзей пока пуст.</p><p class="note">Добавление друзей будет доступно после подключения аккаунтов.</p></div>
+</section>
+<section id="online" class="screen">
+ <button class="secondary" data-screen="home">← Меню</button><h2 class="section-title">Поиск игроков</h2>
+ <div class="card"><p>Онлайн-поиск пока не подключён.</p><p class="note">Для настоящих сетевых матчей понадобится сервер и система аккаунтов.</p></div>
+</section>
+</main>
+<footer>ROYALCHESS · BLACK & GOLD</footer>
+<script>
+const glyph={wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟"};
+let board,turn,selected=null,flipped=false,legal=[],pending=null;
+const initial=()=>[
+["br","bn","bb","bq","bk","bb","bn","br"],Array(8).fill("bp"),Array(8).fill(null),Array(8).fill(null),Array(8).fill(null),Array(8).fill(null),Array(8).fill("wp"),["wr","wn","wb","wq","wk","wb","wn","wr"]];
+function reset(){board=initial().map(r=>r.slice());turn="w";selected=null;legal=[];pending=null;document.getElementById("promotion").classList.add("hidden");render()}
+function inside(r,c){return r>=0&&r<8&&c>=0&&c<8}
+function moves(r,c){
+ const p=board[r][c];if(!p||p[0]!==turn)return[];const color=p[0],type=p[1],out=[];
+ const add=(rr,cc)=>{if(!inside(rr,cc))return false;const q=board[rr][cc];if(q&&q[0]===color)return false;out.push([rr,cc]);return !q};
+ if(type==="p"){let d=color==="w"?-1:1,start=color==="w"?6:1;if(inside(r+d,c)&&!board[r+d][c]){out.push([r+d,c]);if(r===start&&!board[r+2*d][c])out.push([r+2*d,c])}for(const dc of [-1,1])if(inside(r+d,c+dc)&&board[r+d][c+dc]&&board[r+d][c+dc][0]!==color)out.push([r+d,c+dc])}
+ else if(type==="n"){for(const [dr,dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]])add(r+dr,c+dc)}
+ else {let dirs=[];if(type==="b"||type==="q")dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);if(type==="r"||type==="q")dirs.push([-1,0],[1,0],[0,-1],[0,1]);if(type==="k")dirs=[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+ for(const [dr,dc] of dirs){let rr=r+dr,cc=c+dc;while(add(rr,cc)){if(type==="k")break;rr+=dr;cc+=dc}}}
+ return out;
+}
+function render(){
+ const el=document.getElementById("board");el.innerHTML="";
+ for(let vr=0;vr<8;vr++)for(let vc=0;vc<8;vc++){let r=flipped?7-vr:vr,c=flipped?7-vc:vc,p=board[r][c],b=document.createElement("button");b.className="square "+((r+c)%2?"dark":"light");if(selected&&selected[0]===r&&selected[1]===c)b.classList.add("selected");if(legal.some(x=>x[0]===r&&x[1]===c))b.classList.add("target");b.textContent=p?glyph[p]:"";b.setAttribute("aria-label",String.fromCharCode(97+c)+(8-r));if(vc===0){let s=document.createElement("span");s.className="coord";s.textContent=8-r;b.append(s)}b.addEventListener("click",()=>tap(r,c));el.append(b)}
+ document.getElementById("turn").textContent=turn==="w"?"Ход белых":"Ход чёрных";
+}
+function tap(r,c){
+ if(pending)return;
+ if(selected&&legal.some(x=>x[0]===r&&x[1]===c)){const [sr,sc]=selected;let p=board[sr][sc];board[r][c]=p;board[sr][sc]=null;selected=null;legal=[];
+ if(p[1]==="p"&&(r===0||r===7)){pending=[r,c];showPromotion(p[0]);return}
+ turn=turn==="w"?"b":"w";document.getElementById("status").textContent="Ход выполнен";render();return}
+ if(board[r][c]&&board[r][c][0]===turn){selected=[r,c];legal=moves(r,c);document.getElementById("status").textContent="Возможные ходы: "+legal.length}else{selected=null;legal=[];document.getElementById("status").textContent="Выбери свою фигуру"}render();
+}
+function showPromotion(color){const box=document.getElementById("promotion"),choices=document.getElementById("promotionChoices");choices.innerHTML="";for(const t of ["q","r","b","n"]){let b=document.createElement("button");b.textContent=glyph[color+t];b.setAttribute("aria-label",({q:"Ферзь",r:"Ладья",b:"Слон",n:"Конь"})[t]);b.onclick=()=>{board[pending[0]][pending[1]]=color+t;pending=null;box.classList.add("hidden");turn=turn==="w"?"b":"w";render()};choices.append(b)}box.classList.remove("hidden")}
+document.querySelectorAll("[data-screen]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));document.getElementById(b.dataset.screen).classList.add("active");if(b.dataset.screen==="game"&&!board)reset()}));
+document.getElementById("restart").onclick=reset;document.getElementById("flip").onclick=()=>{flipped=!flipped;render()};
+reset();
+if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script>
+</body></html>
